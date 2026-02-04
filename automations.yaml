@@ -1,0 +1,98 @@
+- id: '1746118118717'
+  alias: NFC tag is scanned - call media script
+  trigger:
+  - platform: event
+    event_type: tag_scanned
+  action:
+  - service: persistent_notification.create
+    data:
+      title: NFC Triggered
+      message: 'Tag ID: {{ trigger.event.data.tag_id }}'
+  - service: system_log.write
+    data:
+      message: 'Automation Triggered - Tag ID: {{ trigger.event.data.tag_id }}'
+      level: info
+  - service: script.play_media_from_tag
+    data:
+      tag_id: '{{ trigger.event.data.tag_id }}'
+  mode: restart
+
+
+- id: '1748578192795'
+  alias: Button1PreviousTrack
+  description: ''
+  triggers:
+  - device_id: 8d9c8d9bf664a837ffee8df4c4c49e8d
+    domain: zha
+    type: remote_button_short_press
+    subtype: button_1
+    trigger: device
+  conditions: []
+  actions:
+  - action: media_player.media_previous_track
+    metadata: {}
+    data: {}
+    target:
+      device_id:
+      - 987244aa304c0535d618eace6a8cad4c
+  - delay: 00:00:02
+  mode: single
+- id: '1748578296844'
+  alias: Button2NextTrack
+  description: ''
+  triggers:
+  - device_id: 8d9c8d9bf664a837ffee8df4c4c49e8d
+    domain: zha
+    type: remote_button_short_press
+    subtype: button_2
+    trigger: device
+  conditions: []
+  actions:
+  - action: media_player.media_next_track
+    metadata: {}
+    data: {}
+    target:
+      device_id:
+      - 987244aa304c0535d618eace6a8cad4c
+  - delay: 00:00:02
+  mode: single
+- id: '1748578363688'
+  alias: Button3VolumeDown
+  description: ''
+  triggers:
+  - device_id: 8d9c8d9bf664a837ffee8df4c4c49e8d
+    domain: zha
+    type: remote_button_short_press
+    subtype: button_3
+    trigger: device
+  conditions: []
+  actions:
+  - action: media_player.volume_down
+    metadata: {}
+    data: {}
+    target:
+      device_id:
+      - 712d9d233c0cc2592921870c39da8413
+  mode: single
+- id: '1748578421379'
+  alias: Button4VolumeUp
+  description: ''
+  triggers:
+  - device_id: 8d9c8d9bf664a837ffee8df4c4c49e8d
+    domain: zha
+    type: remote_button_short_press
+    subtype: button_4
+    trigger: device
+  conditions:
+  - condition: numeric_state
+    entity_id: media_player.googlehome2834
+    below: 0.8
+    attribute: volume_level
+  actions:
+  - action: media_player.volume_up
+    metadata: {}
+    data: {}
+    target:
+      device_id:
+      - 712d9d233c0cc2592921870c39da8413
+  mode: single

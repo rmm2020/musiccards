@@ -1,0 +1,65 @@
+play_media_from_tag:
+  alias: Play media based on NFC tag
+  mode: single
+  fields:
+    tag_id:
+      description: "The ID of the scanned NFC tag"
+  sequence:
+    - variables:
+        media_map: >-
+          {{
+            {
+              "04-AF-85-AA-49-12-90": {"name": "Track 92", "url": "library://track/92", "shuffle": true},
+              "04-62-37-AA-49-12-91": {"name": "Hamilton", "url": "library://album/11", "shuffle": true},
+              "04-69-AD-AA-49-12-91": {"name": "Shrek", "url": "library://playlist/18", "shuffle": true},
+              "04-16-93-AA-49-12-90": {"name": "Encanto isabella", "url": "apple_music://track/1594677762", "shuffle": true},
+              "04-A1-12-AA-49-12-90": {"name": "Disney", "url": "apple_music://playlist/pl.17a41e613df44c0ab2c0fcb49bda1e5f", "shuffle": true},
+              "04-DD-30-AA-49-12-90": {"name": "The Lion King", "url": "apple_music://album/1445732923", "shuffle": false}
+            } | tojson | from_json
+          }}
+        media_url: >-
+          {% set default = 'media-source://media_source/local/default.mp3' %}
+          {% if tag_id is defined and tag_id in media_map %}
+            {{ media_map[tag_id].url }}
+          {% else %}
+            {{ default }}
+          {% endif %}
+        media_name: >-
+          {% if tag_id is defined and tag_id in media_map %}
+            {{ media_map[tag_id].name }}
+          {% else %}
+            "Unknown Media"
+          {% endif %}
+        media_shuffle: >-
+          {% if tag_id is defined and tag_id in media_map and 'shuffle' in media_map[tag_id] %}
+            {{ media_map[tag_id].shuffle }}
+          {% else %}
+            false
+          {% endif %}
+    - service: system_log.write
+      data:
+        message: "Tag ID: {{ tag_id }}"
+    - service: system_log.write
+      data:
+        message: "Media Name: {{ media_name }}"
+    - service: system_log.write
+      data:
+        message: "Media URL: {{ media_url }}"
+    - service: system_log.write
+      data:
+        message: "Shuffle: {{ media_shuffle }}"
+    - if: "{{ media_url | length > 0 }}"
+      then:
+        - service: media_player.clear_playlist
+          data:
+            entity_id: media_player.cardspeaker
+        - service: media_player.shuffle_set
+          data:
+            entity_id: media_player.cardspeaker
+            shuffle: "{{ media_shuffle }}"
+        - service: media_player.play_media
+          target:
+            entity_id: media_player.cardspeaker
+          data:
+            media_content_id: "{{ media_url }}"
+            media_content_type: music
